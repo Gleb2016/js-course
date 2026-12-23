@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Валидация</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <form id="reg">
+        <label>Имя <input name="name" required minlength="2"></label>
+        <label>Email <input name="email" type="email" required></label>
+        <label>Телефон <input name="phone" required
+            pattern="\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}" placeholder="+7 (999) 123-45-67"></label>
+        <label>Возраст <input name="age" type="number" min="14" max="120"></label>
+        <button>Зарегистрироваться</button>
+    </form>
+
+    <script src="js/06-validation.js"></script>
+</body>
+</html>
