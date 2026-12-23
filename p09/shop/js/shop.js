@@ -70,3 +70,20 @@ productList.addEventListener('click', (event) => {
     renderCatalog();
 });
 renderCatalog();
+
+let searches = 0;
+function runSearch(query) {
+    searches++;
+    state.search = query;
+    renderCatalog();
+    console.log(`поиск №${searches}: «${query}»`);
+}
+function debounce(fn, ms) {
+    let timer;
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+    };
+}
+const debouncedSearch = debounce(runSearch, 300);
+document.getElementById('search').addEventListener('input', (event) => debouncedSearch(event.target.value));
