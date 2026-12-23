@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Kreativa Shop</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="header">
+        <a href="#" class="logo">Kreativa Shop</a>
+        <span class="logo">Корзина: <b id="count">0</b></span>
+    </header>
+    <main>
+        <p><input id="search" placeholder="Поиск"><button id="sort">Сортировка по цене</button></p>
+        <ul id="list" class="products">
+            <li class="product" data-id="1" data-price="1250" data-name="Клавиатура">Клавиатура 1250 ₽ <button data-action="minus">−</button> <input class="qty" type="number" min="0" value="0"> <button data-action="plus">+</button> <button data-action="remove">Удалить</button> <button data-action="favorite">В избранное</button> <button data-action="stop">Стоп на карточке</button></li>
+            <li class="product" data-id="2" data-price="790" data-name="Мышь">Мышь 790 ₽ <button data-action="minus">−</button> <input class="qty" type="number" min="0" value="0"> <button data-action="plus">+</button> <button data-action="remove">Удалить</button> <button data-action="favorite">В избранное</button> <button data-action="stop">Стоп на карточке</button></li>
+            <li class="product" data-id="3" data-price="430" data-name="Коврик">Коврик 430 ₽ <button data-action="minus">−</button> <input class="qty" type="number" min="0" value="0"> <button data-action="plus">+</button> <button data-action="remove">Удалить</button> <button data-action="favorite">В избранное</button> <button data-action="stop">Стоп на карточке</button></li>
+        </ul>
+        <p>Итого: <b id="total">0</b> ₽</p>
+        <aside>Боковая панель: товаров <b id="side-count">0</b>, сумма <b id="side-total">0</b> ₽</aside>
+        <p><button id="open">Оформить заказ</button></p>
+        <div id="modal" class="modal hidden">Оформление заказа. Esc закрывает окно. <button id="close">Закрыть</button></div>
+        <div id="area" class="area">Зона корзины</div>
+    </main>
+    <script>
+        const products = [
+            { id: 1, name: 'Клавиатура', price: 1250 },
+            { id: 2, name: 'Мышь', price: 790 },
+            { id: 3, name: 'Коврик', price: 430 },
+        ];
+        class Cart extends EventTarget {
+            #items = new Map();
+            get(id) { return this.#items.get(id); }
+            values() { return this.#items.values(); }
+            set(id, qty) {
+                if (qty <= 0) this.#items.delete(id);
+                else this.#items.set(id, qty);
+                this.#changed();
+                return this;
+            }
+            delete(id) {
+                const deleted = this.#items.delete(id);
+                this.#changed();
+                return deleted;
+            }
+            #changed() {
+                let count = 0;
+                let total = 0;
+                for (const [id, qty] of this.#items) {
+                    count += qty;
+                    total += qty * products.find((product) => product.id === id).price;
+                }
+                this.dispatchEvent(new CustomEvent('cart:changed', { detail: { total, count } }));
+            }
+        }
+        const cart = new Cart();
+        cart.addEventListener('cart:changed', (event) => {
+            document.getElementById('count').textContent = event.detail.count;
+        });
+        cart.addEventListener('cart:changed', (event) => {
+            document.getElementById('side-count').textContent = event.detail.count;
+            document.getElementById('side-total').textContent = event.detail.total;
+            document.getElementById('total').textContent = event.detail.total;
+        });
+        cart.addEventListener('cart:changed', (event) => {
+            document.title = `(${event.detail.count}) Kreativa Shop`;
+        });
+        const favorites = new Set();
+        const list = document.getElementById('list');
+
+        list.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-action]');
+            if (!button) return;
+            const item = button.closest('li');
+            const id = Number(item.dataset.id);
+            const qty = cart.get(id) ?? 0;
+            if (button.dataset.action === 'plus') cart.set(id, qty + 1);
+            if (button.dataset.action === 'minus' && qty > 0) cart.set(id, qty - 1);
+            if (button.dataset.action === 'remove') cart.delete(id);
+            if (button.dataset.action === 'favorite') {
+                if (favorites.has(id)) favorites.delete(id);
+                else favorites.add(id);
+                item.classList.toggle('active', favorites.has(id));
+            }
+            if (item.isConnected && button.dataset.action !== 'favorite') {
+                item.querySelector('.qty').value = cart.get(id) ?? 0;
+            }
+            updateSummary();
+        });
+
+        function updateSummary() {
+            let count = 0;
+            let total = 0;
+            for (const [id, qty] of cart) {
+                count += qty;
+                total += qty * products.find((product) => product.id === id).price;
+            }
+            document.getElementById('count').textContent = count;
+            document.getElementById('total').textContent = total;
+            document.getElementById('side-count').textContent = count;
+            document.getElementById('side-total').textContent = total;
+        }
+
+        // Задание 2: погружение и всплытие на карточке, списке и document.
+        for (const card of document.querySelectorAll('.product')) {
+            card.addEventListener('click', () => console.log('карточка, погружение', card.dataset.id), { capture: true });
+            card.addEventListener('click', (event) => {
+                if (event.target.dataset.action === 'stop') {
+                    event.stopPropagation();
+                    console.log('всплытие остановлено на карточке');
+                }
+                console.log('карточка, всплытие', card.dataset.id);
+            });
+        }
+        list.addEventListener('click', () => console.log('список, погружение'), { capture: true });
+        list.addEventListener('click', () => console.log('список, всплытие'));
+        document.addEventListener('click', () => console.log('document, погружение'), { capture: true });
+        document.addEventListener('click', () => console.log('document, всплытие'));
+
+        // Задание 3: горячие клавиши, управление количеством и выделение карточек.
+        const search = document.getElementById('search');
+        const items = [...document.querySelectorAll('.product')];
+        let active = -1;
+        document.addEventListener('keydown', (event) => {
+            if (event.key === '/' && document.activeElement !== search) {
+                event.preventDefault();
+                search.focus();
+            }
+            if (event.key === 'Escape' && document.activeElement === search) {
+                search.value = '';
+                for (const item of items) item.hidden = false;
+                search.blur();
+            }
+            if (event.ctrlKey && event.key === 'Enter' && event.target.classList.contains('qty')) {
+                const item = event.target.closest('.product');
+                const id = Number(item.dataset.id);
+                const value = Number(event.target.value);
+                if (value > 0) cart.set(id, value);
+                else cart.delete(id);
+                updateSummary();
+            }
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                items[active]?.classList.remove('active');
+                if (active === -1) active = event.key === 'ArrowRight' ? 0 : items.length - 1;
+                else active = (active + (event.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+                items[active].classList.add('active');
+            }
+        });
+        search.addEventListener('input', () => {
+            const query = search.value.toLowerCase();
+            for (const item of items) item.hidden = !item.dataset.name.toLowerCase().includes(query);
+        });
+
+        // Задание 4: подсказка и перетаскивание карточки в область корзины.
+        let timer = null;
+        let tooltip = null;
+        let dragged = null;
+        list.addEventListener('mouseenter', (event) => {
+            const item = event.target.closest('.product');
+            if (!item) return;
+            timer = setTimeout(() => {
+                tooltip = document.createElement('div');
+                tooltip.className = 'tooltip';
+                tooltip.textContent = `${item.dataset.name}: ${item.dataset.price} ₽`;
+                item.append(tooltip);
+            }, 300);
+        }, true);
+        list.addEventListener('mouseleave', () => {
+            clearTimeout(timer);
+            tooltip?.remove();
+            tooltip = null;
+        }, true);
+        list.addEventListener('pointerdown', (event) => {
+            dragged = event.target.closest('.product');
+
+        });
+        document.addEventListener('pointermove', (event) => {
+            if (dragged) document.getElementById('area').textContent =
+                `Перетащите ${dragged.dataset.name} в корзину`;
+        });
+        document.addEventListener('pointerup', (event) => {
+            if (!dragged) return;
+            const target = document.elementFromPoint(event.clientX, event.clientY);
+            if (target && document.getElementById('area').contains(target)) {
+                const id = Number(dragged.dataset.id);
+                cart.set(id, (cart.get(id) ?? 0) + 1);
+                dragged.querySelector('.qty').value = cart.get(id);
+                updateSummary();
+                document.getElementById('area').textContent = 'Товар добавлен в корзину';
+            } else {
+                document.getElementById('area').textContent = 'Зона корзины';
+            }
+            dragged = null;
+        });
+
+        // Задание 6: обработчики модального окна снимаются при закрытии.
+        const modal = document.getElementById('modal');
+        let modalController = null;
+        let keyCalls = 0;
+        function closeModal() {
+            modal.classList.add('hidden');
+            modalController.abort();
+            modalController = null;
+            console.log('обработчик keydown вызван:', keyCalls, 'раз');
+        }
+        document.getElementById('open').addEventListener('click', () => {
+            if (modalController) return;
+            modal.classList.remove('hidden');
+            modalController = new AbortController();
+            const { signal } = modalController;
+            document.addEventListener('keydown', (event) => {
+                keyCalls++;
+                if (event.key === 'Escape') closeModal();
+            }, { signal });
+            document.getElementById('close').addEventListener('click', closeModal, { signal });
+        });
+
+        // Задание 7: программная проверка кнопок без действий мышью.
+        const testItem = document.querySelector('[data-id="1"]');
+        const plus = testItem.querySelector('[data-action="plus"]');
+        const minus = testItem.querySelector('[data-action="minus"]');
+        plus.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const afterPlus = Number(testItem.querySelector('.qty').value);
+        console.assert(afterPlus === 1, 'после + ожидали 1, получили', afterPlus);
+        minus.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const afterMinus = Number(testItem.querySelector('.qty').value);
+        console.assert(afterMinus === 0, 'после − ожидали 0, получили', afterMinus);
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
