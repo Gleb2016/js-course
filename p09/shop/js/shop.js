@@ -87,3 +87,9 @@ function debounce(fn, ms) {
 }
 const debouncedSearch = debounce(runSearch, 300);
 document.getElementById('search').addEventListener('input', (event) => debouncedSearch(event.target.value));
+
+const order = document.getElementById('order');
+order.addEventListener('submit', (event) => {
+    event.preventDefault();
+    console.log('заказ:', Object.fromEntries(new FormData(order)));
+});
