@@ -37,7 +37,7 @@
         <label>Поиск <input id="search" placeholder="Название товара"></label>
         <ul id="products"></ul>
         <p>Корзина: <b id="cart-count">0</b>, сумма: <b id="cart-total">0</b> ₽</p>
-        <form id="order">
+        <form id="order" novalidate>
             <h2>Оформление заказа</h2>
             <label>Имя <input name="customer" required minlength="2"></label>
             <div class="error" data-for="customer"></div>
@@ -49,6 +49,7 @@
             <div class="error" data-for="address"></div>
             <label><input type="radio" name="delivery" value="courier" required> Курьер</label>
             <label><input type="radio" name="delivery" value="pickup"> Самовывоз</label>
+            <div class="error" data-for="delivery"></div>
             <label><input type="checkbox" name="agree" required> Согласен с условиями</label>
             <div class="error" data-for="agree"></div>
             <button>Оформить заказ</button>
@@ -57,3 +58,5 @@
     <script src="js/shop.js"></script>
 </body>
 </html>
+
+

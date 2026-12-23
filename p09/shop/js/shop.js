@@ -93,3 +93,42 @@ order.addEventListener('submit', (event) => {
     event.preventDefault();
     console.log('заказ:', Object.fromEntries(new FormData(order)));
 });
+
+function messageFor(field) {
+    const validity = field.validity;
+    if (validity.valueMissing) return field.type === 'checkbox' ? 'Нужно согласие' : 'Заполните поле';
+    if (validity.typeMismatch) return 'Введите корректный email';
+    if (validity.patternMismatch) return 'Телефон в формате +7 и 10 цифр';
+    if (validity.tooShort) return `Введите не меньше ${field.minLength} символов`;
+    if (validity.customError) return field.validationMessage;
+    return '';
+}
+function showError(field) {
+    const box = order.querySelector(`[data-for="${field.name}"]`);
+    if (box) box.textContent = messageFor(field);
+    return field.validity.valid;
+}
+const usedPhones = ['+79001112233'];
+const phone = order.elements.phone;
+function validatePhone() {
+    phone.setCustomValidity(usedPhones.includes(phone.value) ? 'Этот телефон уже используется' : '');
+}
+order.addEventListener('submit', (event) => {
+    event.preventDefault();
+    validatePhone();
+    const fields = [...order.querySelectorAll('input')].filter((field, index, all) =>
+        field.name && all.findIndex((other) => other.name === field.name) === index);
+    const results = fields.map(showError);
+    console.log('результаты проверки:', results);
+    if (results.every(Boolean)) console.log('заказ отправлен');
+});
+order.addEventListener('blur', (event) => {
+    if (event.target.name) {
+        if (event.target.name === 'phone') validatePhone();
+        showError(event.target);
+    }
+}, true);
+order.addEventListener('input', (event) => {
+    if (event.target.name === 'phone') validatePhone();
+    if (event.target.name) showError(event.target);
+});
