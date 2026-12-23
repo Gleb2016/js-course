@@ -54,6 +54,14 @@ function renderCatalog() {
     }
     document.getElementById('cart-count').textContent = count;
     document.getElementById('cart-total').textContent = total;
+    const cartItems = document.getElementById('cart-items');
+    cartItems.replaceChildren();
+    for (const [id, qty] of state.cart) {
+        const product = products.find((item) => item.id === id);
+        const item = document.createElement('li');
+        item.textContent = `${product.name}: ${qty} шт. — ${qty * product.price} ₽`;
+        cartItems.append(item);
+    }
     console.log('render:', renderCount);
 }
 
@@ -154,3 +162,4 @@ order.addEventListener('input', (event) => {
     if (event.target.name) showError(event.target);
 });
 order.addEventListener('change', (event) => saveFormValue(event.target));
+
