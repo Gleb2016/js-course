@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мини-магазин</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav>
+        <a href="/catalog" data-link>Каталог</a> |
+        <a href="/cart" data-link>Корзина</a> |
+        <a href="/checkout" data-link>Оформление</a>
+    </nav>
+    <div id="banner"></div>
+    <main id="app">
+        <h1>Каталог</h1>
+        <form id="filters">
+            <label>Категория
+                <select name="category">
+                    <option value="">Все категории</option>
+                    <option value="keyboards">Клавиатуры</option>
+                    <option value="mice">Мыши</option>
+                    <option value="accessories">Аксессуары</option>
+                </select>
+            </label>
+            <label><input type="checkbox" name="inStock" checked> Только в наличии</label>
+            <label><input type="checkbox" name="sale"> Со скидкой</label>
+            <fieldset>
+                <legend>Сортировка</legend>
+                <label><input type="radio" name="sort" value="price" checked> По цене</label>
+                <label><input type="radio" name="sort" value="name"> По названию</label>
+                <label><input type="radio" name="sort" value="rating"> По рейтингу</label>
+            </fieldset>
+            <label>Цена от <input name="minPrice" type="number" min="0" value="0"></label>
+            <label>Цена до <input name="maxPrice" type="number" min="0" value="5000"></label>
+        </form>
+        <label>Поиск <input id="search" placeholder="Название товара"></label>
+        <ul id="products"></ul>
+        <p>Корзина: <b id="cart-count">0</b>, сумма: <b id="cart-total">0</b> ₽</p>
+        <form id="order">
+            <h2>Оформление заказа</h2>
+            <label>Имя <input name="customer" required minlength="2"></label>
+            <div class="error" data-for="customer"></div>
+            <label>Телефон <input name="phone" type="tel" required pattern="\+7\d{10}"></label>
+            <div class="error" data-for="phone"></div>
+            <label>Email <input name="email" type="email" required></label>
+            <div class="error" data-for="email"></div>
+            <label>Адрес <input name="address" required minlength="5"></label>
+            <div class="error" data-for="address"></div>
+            <label><input type="radio" name="delivery" value="courier" required> Курьер</label>
+            <label><input type="radio" name="delivery" value="pickup"> Самовывоз</label>
+            <label><input type="checkbox" name="agree" required> Согласен с условиями</label>
+            <div class="error" data-for="agree"></div>
+            <button>Оформить заказ</button>
+        </form>
+    </main>
+    <script src="js/shop.js"></script>
+</body>
+</html>

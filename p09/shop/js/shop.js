@@ -1,0 +1,72 @@
+const products = [
+    { id: 1, name: 'Клавиатура K-120', category: 'keyboards', price: 1250, rating: 4.8, inStock: true, sale: false },
+    { id: 2, name: 'Мышь беспроводная', category: 'mice', price: 790, rating: 4.5, inStock: true, sale: true },
+    { id: 3, name: 'Коврик для мыши', category: 'accessories', price: 430, rating: 4.2, inStock: false, sale: true },
+    { id: 4, name: 'Наушники', category: 'accessories', price: 2490, rating: 4.9, inStock: true, sale: false },
+];
+const state = {
+    filters: { category: '', inStock: true, sale: false, sort: 'price', minPrice: 0, maxPrice: 5000 },
+    search: '',
+    cart: new Map(),
+    form: {},
+};
+let renderCount = 0;
+const filterForm = document.getElementById('filters');
+const productList = document.getElementById('products');
+
+function readFilters() {
+    const data = new FormData(filterForm);
+    state.filters = {
+        category: data.get('category'),
+        inStock: data.has('inStock'),
+        sale: data.has('sale'),
+        sort: data.get('sort'),
+        minPrice: Number(data.get('minPrice')),
+        maxPrice: Number(data.get('maxPrice')),
+    };
+}
+
+function renderCatalog() {
+    renderCount++;
+    const visible = products.filter((product) => {
+        const f = state.filters;
+        return (!f.category || product.category === f.category)
+            && (!f.inStock || product.inStock)
+            && (!f.sale || product.sale)
+            && product.price >= f.minPrice && product.price <= f.maxPrice
+            && product.name.toLowerCase().includes(state.search.toLowerCase());
+    });
+    if (state.filters.sort === 'price') visible.sort((a, b) => a.price - b.price);
+    if (state.filters.sort === 'name') visible.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    if (state.filters.sort === 'rating') visible.sort((a, b) => b.rating - a.rating);
+    productList.replaceChildren();
+    for (const product of visible) {
+        const item = document.createElement('li');
+        item.dataset.id = product.id;
+        item.innerHTML = `${product.name} — ${product.price} ₽ <button data-action="minus">−</button> <b class="qty">${state.cart.get(product.id) ?? 0}</b> <button data-action="plus">+</button>`;
+        productList.append(item);
+    }
+    let count = 0;
+    let total = 0;
+    for (const [id, qty] of state.cart) {
+        count += qty;
+        total += qty * products.find((product) => product.id === id).price;
+    }
+    document.getElementById('cart-count').textContent = count;
+    document.getElementById('cart-total').textContent = total;
+    console.log('render:', renderCount);
+}
+
+filterForm.addEventListener('change', () => {
+    readFilters();
+    renderCatalog();
+});
+productList.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const id = Number(button.closest('li').dataset.id);
+    const qty = state.cart.get(id) ?? 0;
+    state.cart.set(id, button.dataset.action === 'plus' ? qty + 1 : Math.max(0, qty - 1));
+    renderCatalog();
+});
+renderCatalog();
