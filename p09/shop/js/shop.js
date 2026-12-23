@@ -132,3 +132,25 @@ order.addEventListener('input', (event) => {
     if (event.target.name === 'phone') validatePhone();
     if (event.target.name) showError(event.target);
 });
+
+function renderForm() {
+    for (const field of order.elements) {
+        if (!field.name || !(field.name in state.form)) continue;
+        if (field.type === 'checkbox') field.checked = state.form[field.name];
+        else if (field.type === 'radio') field.checked = field.value === state.form[field.name];
+        else if (field.value !== state.form[field.name]) field.value = state.form[field.name];
+    }
+}
+function saveFormValue(field) {
+    if (!field.name) return;
+    if (field.type === 'checkbox') state.form[field.name] = field.checked;
+    else if (field.type === 'radio') state.form[field.name] = field.value;
+    else state.form[field.name] = field.value;
+    renderForm();
+}
+order.addEventListener('input', (event) => {
+    saveFormValue(event.target);
+    if (event.target.name === 'phone') validatePhone();
+    if (event.target.name) showError(event.target);
+});
+order.addEventListener('change', (event) => saveFormValue(event.target));
