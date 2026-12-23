@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Своя валидация</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <form id="checkout" novalidate>
+        <label>Email <input name="email" type="email" required></label>
+        <div class="error" data-for="email"></div>
+        <label>Телефон <input name="phone" required pattern="\+7\d{10}" placeholder="+79001234567"></label>
+        <div class="error" data-for="phone"></div>
+        <label><input type="checkbox" name="agree" required> Согласен с условиями</label>
+        <div class="error" data-for="agree"></div>
+        <button>Оформить</button>
+    </form>
+
+    <script src="js/07-custom.js"></script>
+</body>
+</html>
