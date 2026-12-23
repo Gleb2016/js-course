@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Форма заказа</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <h1>Оформление заказа</h1>
+    <form name="order" id="order" action="/order" method="post">
+        <label>Имя <input name="customer"></label>
+        <label>Телефон <input name="phone" type="tel"></label>
+        <label>Доставка
+            <select name="delivery">
+                <option value="courier">Курьер</option>
+                <option value="pickup">Самовывоз</option>
+            </select>
+        </label>
+        <label>Комментарий <textarea name="comment" rows="2"></textarea></label>
+        <button>Оформить</button>
+    </form>
+
+    <script src="js/01-form.js"></script>
+</body>
+</html>
