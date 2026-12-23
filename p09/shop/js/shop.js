@@ -128,7 +128,10 @@ order.addEventListener('submit', (event) => {
         field.name && all.findIndex((other) => other.name === field.name) === index);
     const results = fields.map(showError);
     console.log('результаты проверки:', results);
-    if (results.every(Boolean)) console.log('заказ отправлен');
+    if (results.every(Boolean)) {
+        orderFinished = true;
+        console.log('заказ отправлен');
+    }
 });
 order.addEventListener('blur', (event) => {
     if (event.target.name) {
@@ -162,4 +165,26 @@ order.addEventListener('input', (event) => {
     if (event.target.name) showError(event.target);
 });
 order.addEventListener('change', (event) => saveFormValue(event.target));
+
+
+const banner = document.getElementById('banner');
+function updateBanner() {
+    banner.textContent = navigator.onLine ? '' : 'Нет соединения. Корзина сохранится, когда сеть появится.';
+    banner.style.cssText = navigator.onLine ? '' : 'background:#fdecea;color:#c5221f;padding:8px';
+    console.log(navigator.onLine ? 'online' : 'offline');
+}
+addEventListener('online', updateBanner);
+addEventListener('offline', updateBanner);
+updateBanner();
+
+document.documentElement.lang = navigator.language;
+document.getElementById('locale').textContent = `Язык браузера: ${navigator.language}`;
+
+let orderFinished = false;
+window.addEventListener('beforeunload', (event) => {
+    if (Object.keys(state.form).length > 0 && !orderFinished) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
 
